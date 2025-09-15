@@ -9,7 +9,7 @@ namespace PackingListApp
 {
     public partial class Form1 : Form
     {
-        // نموذج كتاب (اسم + مؤلف)
+        // Book class to hold book data
         public class Book
         {
             public string Title
@@ -22,13 +22,13 @@ namespace PackingListApp
             }
         }
 
-        // قائمة الكتب
+        // The list of books will be loaded from Excel later
         private List<Book> books = new List<Book>
         {
             new Book { Title = "الفوائد", Author = "ابن قيم الجوزية" }
         };
 
-        // ListBox لعرض الاقتراحات
+        // To show suggestions
         private ListBox suggestionListBox;
 
         public Form1()
@@ -38,7 +38,7 @@ namespace PackingListApp
             SetupDataGridView();
         }
 
-        // إعداد ListBox للاقتراحات
+        // setting up the suggestion ListBox
         private void SetupSuggestionListBox()
         {
             suggestionListBox = new ListBox
@@ -59,7 +59,7 @@ namespace PackingListApp
             txtBook.LostFocus += TxtBook_LostFocus;
         }
 
-        // دالة لتوحيد النصوص (تجاهل همزات وأحرف خاصة)
+        // Normalize Arabic text for better matching
         private string NormalizeText(string input)
         {
             if (string.IsNullOrEmpty(input))
@@ -76,7 +76,7 @@ namespace PackingListApp
                 .ToLower();
         }
 
-        // تحديث قائمة الاقتراحات عند الكتابة
+        // update suggestions as user types
         private void TxtBook_TextChanged(object sender, EventArgs e)
         {
             string input = txtBook.Text.Trim();
@@ -100,13 +100,13 @@ namespace PackingListApp
                 suggestionListBox.Items.AddRange(matches.Select(b => b.Title).ToArray());
                 suggestionListBox.SelectedIndex = 0;
 
-                // وضع ListBox أسفل TextBox
+                // position the ListBox below the TextBox
                 suggestionListBox.Left = txtBook.Left;
                 suggestionListBox.Top = txtBook.Bottom;
                 suggestionListBox.Width = txtBook.Width;
                 suggestionListBox.Visible = true;
 
-                // تحديث المؤلف للصف الأول
+                // update author field in the TextBox
                 txtAuthor.Text = matches[0].Author;
             }
             else
@@ -116,7 +116,7 @@ namespace PackingListApp
             }
         }
 
-        // اختيار الاقتراح
+        // Select the highlighted suggestion
         private void SelectSuggestion()
         {
             if (suggestionListBox.Visible && suggestionListBox.SelectedItem != null)
@@ -134,7 +134,7 @@ namespace PackingListApp
             }
         }
 
-        // التعامل مع الضغط على المفاتيح في TextBox
+        // at KeyDown in TextBox
         private void TxtBook_KeyDown(object sender, KeyEventArgs e)
         {
             if (suggestionListBox.Visible)
@@ -154,18 +154,18 @@ namespace PackingListApp
                 else if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Tab)
                 {
                     SelectSuggestion();
-                    e.Handled = true; // منع الانتقال الافتراضي عند Tab
+                    e.Handled = true; // prevent default tab or enter behavior
                 }
             }
         }
 
-        // عند النقر أو النقر المزدوج على ListBox
+        // at Click on ListBox
         private void SuggestionListBox_Click(object sender, EventArgs e)
         {
             SelectSuggestion();
         }
 
-        // عند فقدان التركيز على TextBox
+        // in TextBox LostFocus
         private void TxtBook_LostFocus(object sender, EventArgs e)
         {
             if (suggestionListBox.Visible && suggestionListBox.Items.Count > 0)
@@ -175,7 +175,7 @@ namespace PackingListApp
             }
         }
 
-        // إعداد DataGridView
+        // setting up DataGridView
         private void SetupDataGridView()
         {
             dgvBooks.Columns.Add("PackageNo", "رقم الطرد");
@@ -199,7 +199,7 @@ namespace PackingListApp
             dgvBooks.ColumnHeadersDefaultCellStyle.Padding = new Padding(10);
         }
 
-        // زر الإضافة
+        // add book to DataGridView
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtBook.Text) || string.IsNullOrWhiteSpace(txtQuantity.Text))
